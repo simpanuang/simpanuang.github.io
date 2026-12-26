@@ -18,7 +18,7 @@
         }
         .container {
             background-color: #ffffff;
-            max-width: 400px;
+            max-width: 420px;
             width: 100%;
             padding: 25px;
             border-radius: 12px;
@@ -39,6 +39,12 @@
             color: #555;
             font-weight: 600;
             font-size: 0.9rem;
+        }
+        .helper-text {
+            font-size: 0.75rem;
+            color: #888;
+            margin-top: 3px;
+            display: block;
         }
         input[type="number"] {
             width: 100%;
@@ -61,7 +67,7 @@
         }
         .result-box h3 {
             margin: 0 0 5px 0;
-            font-size: 1.1rem;
+            font-size: 1.05rem;
             color: #333;
         }
         .result-box .amount {
@@ -72,6 +78,11 @@
         .result-box .loss {
             color: #dc3545;
         }
+        .margin-info {
+            font-size: 0.85rem;
+            color: #555;
+            margin-top: 6px;
+        }
         hr {
             border: 0;
             border-top: 1px solid #ddd;
@@ -81,39 +92,65 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 15px;
-            padding: 10px;
+            margin-bottom: 12px;
+            padding: 10px 12px;
             background: #f8f9fa;
             border-radius: 6px;
             border-left: 4px solid #007bff;
         }
         .allocation-group.simpanan { border-left-color: #17a2b8; }
+        .allocation-group.reinvestasi { border-left-color: #28a745; }
         .allocation-group.pokok { border-left-color: #fd7e14; }
         .allocation-group.pribadi { border-left-color: #6f42c1; }
         .allocation-group.hutang { border-left-color: #dc3545; }
         
         .allocation-details {
             flex-grow: 1;
+            padding-right: 10px;
         }
         .allocation-title {
             font-weight: bold;
             color: #333;
             font-size: 0.9rem;
         }
+        .allocation-sub {
+            font-size: 0.72rem;
+            color: #777;
+        }
         .allocation-amount {
-            font-size: 1.1rem;
-            color: #555;
-            margin-top: 3px;
+            font-size: 1.05rem;
+            color: #444;
+            font-weight: 600;
+            margin-top: 4px;
         }
         .percentage-input {
-            width: 70px;
+            width: 75px;
             display: flex;
             align-items: center;
+            flex-shrink: 0;
         }
         .percentage-input input {
             width: 100%;
-            padding: 5px;
+            padding: 6px;
             text-align: center;
+        }
+        .total-persen-box {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .total-persen-box.warning {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        .total-persen-box.error {
+            background-color: #f8d7da;
+            color: #721c24;
         }
     </style>
 </head>
@@ -123,33 +160,53 @@
     <h2>Kalkulator Keuntungan</h2>
 
     <div class="form-group">
-        <label for="modal">Total Modal (Rp)</label>
-        <input type="number" id="modal" placeholder="Contoh: 1000000" oninput="hitungSemua()">
+        <label for="modal">Total Modal / HPP (Rp)</label>
+        <input type="number" id="modal" min="0" placeholder="Contoh: 1000000" oninput="hitungSemua()">
+        <span class="helper-text">Biaya bahan baku atau harga beli barang</span>
     </div>
 
     <div class="form-group">
-        <label for="pendapatan">Total Pendapatan (Rp)</label>
-        <input type="number" id="pendapatan" placeholder="Contoh: 1500000" oninput="hitungSemua()">
+        <label for="operasional">Biaya Operasional (Rp)</label>
+        <input type="number" id="operasional" min="0" placeholder="Contoh: 150000" oninput="hitungSemua()">
+        <span class="helper-text">Listrik, kemasan, kuota, bensin, dll. (opsional)</span>
+    </div>
+
+    <div class="form-group">
+        <label for="pendapatan">Total Pendapatan / Omzet (Rp)</label>
+        <input type="number" id="pendapatan" min="0" placeholder="Contoh: 1800000" oninput="hitungSemua()">
     </div>
 
     <div class="result-box">
         <h3>Keuntungan Bersih</h3>
         <div class="amount" id="keuntungan">Rp 0</div>
+        <div class="margin-info" id="margin-info">Margin Keuntungan: 0%</div>
     </div>
 
     <hr>
 
     <h2>Alokasi Keuntungan</h2>
-    <p style="font-size: 0.8rem; color: #777; margin-top: -10px; text-align: center;">Ubah persentase sesuai kebutuhan</p>
+    <p style="font-size: 0.8rem; color: #777; margin-top: -10px; text-align: center;">Ubah persentase sesuai kebutuhan (Total harus 100%)</p>
 
     <!-- Dana Simpanan -->
     <div class="allocation-group simpanan">
         <div class="allocation-details">
-            <div class="allocation-title">Dana Simpanan</div>
+            <div class="allocation-title">Dana Simpanan & Darurat</div>
             <div class="allocation-amount" id="hasil-simpanan">Rp 0</div>
         </div>
         <div class="percentage-input">
-            <input type="number" id="persen-simpanan" value="20" oninput="hitungSemua()"> <span style="margin-left:5px;">%</span>
+            <input type="number" id="persen-simpanan" min="0" max="100" value="20" oninput="hitungSemua()"> <span style="margin-left:5px;">%</span>
+        </div>
+    </div>
+
+    <!-- Pengembangan Usaha -->
+    <div class="allocation-group reinvestasi">
+        <div class="allocation-details">
+            <div class="allocation-title">Pengembangan Usaha</div>
+            <div class="allocation-sub">Tambah modal / stok / alat</div>
+            <div class="allocation-amount" id="hasil-reinvestasi">Rp 0</div>
+        </div>
+        <div class="percentage-input">
+            <input type="number" id="persen-reinvestasi" min="0" max="100" value="10" oninput="hitungSemua()"> <span style="margin-left:5px;">%</span>
         </div>
     </div>
 
@@ -160,7 +217,7 @@
             <div class="allocation-amount" id="hasil-pokok">Rp 0</div>
         </div>
         <div class="percentage-input">
-            <input type="number" id="persen-pokok" value="50" oninput="hitungSemua()"> <span style="margin-left:5px;">%</span>
+            <input type="number" id="persen-pokok" min="0" max="100" value="50" oninput="hitungSemua()"> <span style="margin-left:5px;">%</span>
         </div>
     </div>
 
@@ -171,26 +228,29 @@
             <div class="allocation-amount" id="hasil-pribadi">Rp 0</div>
         </div>
         <div class="percentage-input">
-            <!-- Persentase diubah menjadi 20 agar total default tetap 100% -->
-            <input type="number" id="persen-pribadi" value="20" oninput="hitungSemua()"> <span style="margin-left:5px;">%</span>
+            <input type="number" id="persen-pribadi" min="0" max="100" value="10" oninput="hitungSemua()"> <span style="margin-left:5px;">%</span>
         </div>
     </div>
 
     <!-- Dana Hutang -->
     <div class="allocation-group hutang">
         <div class="allocation-details">
-            <div class="allocation-title">Dana Hutang</div>
+            <div class="allocation-title">Dana Hutang / Cicilan</div>
+            <div class="allocation-sub">Set 0% jika tidak ada utang, alihkan ke Simpanan</div>
             <div class="allocation-amount" id="hasil-hutang">Rp 0</div>
         </div>
         <div class="percentage-input">
-            <!-- Persentase default diset 10 agar total default tetap 100% -->
-            <input type="number" id="persen-hutang" value="10" oninput="hitungSemua()"> <span style="margin-left:5px;">%</span>
+            <input type="number" id="persen-hutang" min="0" max="100" value="10" oninput="hitungSemua()"> <span style="margin-left:5px;">%</span>
         </div>
+    </div>
+
+    <!-- Status Total Persentase -->
+    <div class="total-persen-box" id="status-persen">
+        Total Alokasi: 100% (Sudah Sesuai)
     </div>
 </div>
 
 <script>
-    // Fungsi untuk memformat angka menjadi format Rupiah
     const formatRupiah = (angka) => {
         return new Intl.NumberFormat('id-ID', {
             style: 'currency',
@@ -200,13 +260,14 @@
     };
 
     function hitungSemua() {
-        // Ambil nilai modal dan pendapatan
         const modal = parseFloat(document.getElementById('modal').value) || 0;
+        const operasional = parseFloat(document.getElementById('operasional').value) || 0;
         const pendapatan = parseFloat(document.getElementById('pendapatan').value) || 0;
         
-        // Hitung Keuntungan
-        const keuntungan = pendapatan - modal;
+        const totalPengeluaran = modal + operasional;
+        const keuntungan = pendapatan - totalPengeluaran;
         const elKeuntungan = document.getElementById('keuntungan');
+        const elMargin = document.getElementById('margin-info');
 
         if (keuntungan < 0) {
             elKeuntungan.textContent = formatRupiah(keuntungan) + " (Rugi)";
@@ -216,20 +277,44 @@
             elKeuntungan.classList.remove('loss');
         }
 
+        // Hitung Margin Keuntungan
+        const margin = pendapatan > 0 ? ((keuntungan / pendapatan) * 100).toFixed(1) : 0;
+        elMargin.textContent = `Margin Keuntungan: ${margin}%`;
+
         // Ambil persentase alokasi
         const pSimpanan = parseFloat(document.getElementById('persen-simpanan').value) || 0;
+        const pReinvestasi = parseFloat(document.getElementById('persen-reinvestasi').value) || 0;
         const pPokok = parseFloat(document.getElementById('persen-pokok').value) || 0;
         const pPribadi = parseFloat(document.getElementById('persen-pribadi').value) || 0;
         const pHutang = parseFloat(document.getElementById('persen-hutang').value) || 0;
 
-        // Jika ada untung, bagi dananya. Jika rugi atau 0, set alokasi ke 0
+        // Validasi total persentase
+        const totalPersen = pSimpanan + pReinvestasi + pPokok + pPribadi + pHutang;
+        const elStatus = document.getElementById('status-persen');
+        elStatus.classList.remove('warning', 'error');
+
+        if (totalPersen === 100) {
+            elStatus.textContent = "Total Alokasi: 100% (Sudah Sesuai)";
+        } else if (totalPersen < 100) {
+            const sisa = (100 - totalPersen).toFixed(1).replace(/\.0$/, '');
+            elStatus.textContent = `Total Alokasi: ${totalPersen}% (Sisa ${sisa}% belum dialokasikan)`;
+            elStatus.classList.add('warning');
+        } else {
+            const lebih = (totalPersen - 100).toFixed(1).replace(/\.0$/, '');
+            elStatus.textContent = `Total Alokasi: ${totalPersen}% (Melebihi batas ${lebih}%!)`;
+            elStatus.classList.add('error');
+        }
+
+        // Hitung nominal alokasi (hanya jika untung)
         const danaSimpanan = keuntungan > 0 ? (keuntungan * pSimpanan / 100) : 0;
+        const danaReinvestasi = keuntungan > 0 ? (keuntungan * pReinvestasi / 100) : 0;
         const danaPokok = keuntungan > 0 ? (keuntungan * pPokok / 100) : 0;
         const danaPribadi = keuntungan > 0 ? (keuntungan * pPribadi / 100) : 0;
         const danaHutang = keuntungan > 0 ? (keuntungan * pHutang / 100) : 0;
 
-        // Tampilkan hasil alokasi
+        // Tampilkan hasil
         document.getElementById('hasil-simpanan').textContent = formatRupiah(danaSimpanan);
+        document.getElementById('hasil-reinvestasi').textContent = formatRupiah(danaReinvestasi);
         document.getElementById('hasil-pokok').textContent = formatRupiah(danaPokok);
         document.getElementById('hasil-pribadi').textContent = formatRupiah(danaPribadi);
         document.getElementById('hasil-hutang').textContent = formatRupiah(danaHutang);
